@@ -372,13 +372,13 @@
         postActionMenu(post)
       ];
       return h('tr', {}, [
-        h('td', { class: 'ad-code', text: post.code || '—' }),
-        h('td', {}, [h('div', { class: 'ad-cell-title' }, [h('strong', { text: post.title }), h('small', { text: post.category + ' · ' + post.progress })])]),
-        h('td', {}, [badge(post.kind, KIND_LABEL[post.kind])]),
-        h('td', { text: post.author }),
-        h('td', { text: fmtDate(post.date) }),
-        h('td', {}, [badge(post.mod, MOD_LABEL[post.mod])]),
-        h('td', {}, [h('div', { class: 'ad-actions' }, actions)])
+        h('td', { class: 'ad-code', 'data-label': 'Mã', text: post.code || '—' }),
+        h('td', { 'data-label': 'Tin đăng' }, [h('div', { class: 'ad-cell-title' }, [h('strong', { text: post.title }), h('small', { text: post.category + ' · ' + post.progress })])]),
+        h('td', { 'data-label': 'Loại' }, [badge(post.kind, KIND_LABEL[post.kind])]),
+        h('td', { 'data-label': 'Người đăng', text: post.author }),
+        h('td', { 'data-label': 'Ngày', text: fmtDate(post.date) }),
+        h('td', { 'data-label': 'Kiểm duyệt' }, [badge(post.mod, MOD_LABEL[post.mod])]),
+        h('td', { 'data-label': 'Thao tác' }, [h('div', { class: 'ad-actions' }, actions)])
       ]);
     }));
     $('post-count').textContent = 'Hiển thị ' + list.length + ' / ' + data.posts.length + ' tin';
@@ -406,13 +406,13 @@
         }
       });
       return h('tr', {}, [
-        h('td', {}, [h('strong', { text: user.fullName })]),
-        h('td', { text: user.email }),
-        h('td', { text: user.studentId || '—' }),
-        h('td', {}, [badge(user.role, ROLE_LABEL[user.role])]),
-        h('td', { text: fmtDate(user.createdAt) }),
-        h('td', {}, [badge(user.status, user.status === 'locked' ? 'Đã khóa' : 'Hoạt động')]),
-        h('td', {}, [h('div', { class: 'ad-actions' }, [btn])])
+        h('td', { 'data-label': 'Họ và tên' }, [h('strong', { text: user.fullName })]),
+        h('td', { 'data-label': 'Email', text: user.email }),
+        h('td', { 'data-label': 'Mã SV', text: user.studentId || '—' }),
+        h('td', { 'data-label': 'Vai trò' }, [badge(user.role, ROLE_LABEL[user.role])]),
+        h('td', { 'data-label': 'Ngày tạo', text: fmtDate(user.createdAt) }),
+        h('td', { 'data-label': 'Trạng thái' }, [badge(user.status, user.status === 'locked' ? 'Đã khóa' : 'Hoạt động')]),
+        h('td', { 'data-label': 'Thao tác' }, [h('div', { class: 'ad-actions' }, [btn])])
       ]);
     }));
     $('user-count').textContent = 'Hiển thị ' + list.length + ' / ' + data.users.length + ' tài khoản';
@@ -523,6 +523,26 @@
 
     const app = $('ad-app');
     const resizer = $('ad-sidebar-resizer');
+    const menuToggle = $('ad-menu-toggle');
+    const sidebar = document.querySelector('.ad-sidebar');
+
+    function closeMobileMenu() {
+      sidebar.classList.remove('is-open');
+      menuToggle.setAttribute('aria-expanded', 'false');
+      menuToggle.setAttribute('aria-label', 'Mở menu quản trị');
+    }
+    menuToggle.addEventListener('click', function () {
+      const open = sidebar.classList.toggle('is-open');
+      menuToggle.setAttribute('aria-expanded', String(open));
+      menuToggle.setAttribute('aria-label', open ? 'Đóng menu quản trị' : 'Mở menu quản trị');
+    });
+    document.querySelectorAll('#ad-nav a').forEach(function (link) {
+      link.addEventListener('click', closeMobileMenu);
+    });
+    window.addEventListener('resize', function () {
+      if (window.innerWidth > 991) closeMobileMenu();
+    });
+
     let savedWidth = 250;
     try {
       const stored = Number(window.localStorage.getItem('utc2-dashboard-sidebar-width'));
@@ -535,7 +555,7 @@
       app.style.setProperty('--sidebar-width', next + 'px');
     }
     resizer.addEventListener('pointerdown', function (event) {
-      if (window.innerWidth <= 800) return;
+      if (window.innerWidth <= 991) return;
       event.preventDefault();
       resizer.classList.add('is-resizing');
       resizer.setPointerCapture(event.pointerId);
