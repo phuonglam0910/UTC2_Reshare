@@ -5,7 +5,11 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="Tìm đồ thất lạc và đăng tin báo mất hoặc nhặt được tại UTC2.">
   <meta name="theme-color" content="#f5faff">
+  <meta name="referrer" content="no-referrer">
+  <!-- Chính sách bảo mật nội dung: chỉ nạp tài nguyên cùng nguồn, chặn script/style nội tuyến -->
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; object-src 'none'; base-uri 'self'; form-action 'self'">
   <title>Tìm đồ thất lạc | Reshare UTC2</title>
+  <link rel="icon" href="assets/reshare-mark.png" type="image/png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -17,13 +21,18 @@
   <header class="lf-header">
     <div class="lf-container lf-header-inner">
       <a class="lf-brand" href="index.html" aria-label="Reshare UTC2 - Trang chủ">
-        <img src="assets/reshare-mark.png" alt="">
+        <img src="assets/reshare-mark.png" alt="" width="42" height="42">
         <span><strong>Reshare <b>UTC2</b></strong><small>Chia sẻ để hành trình thêm xanh</small></span>
       </a>
       <nav class="lf-navigation" aria-label="Điều hướng chính">
         <a href="index.html">Trang chủ</a>
+        <a href="item-exchange.html">Trao đổi đồ cũ</a>
         <a class="is-current" href="lost-found.html" aria-current="page">Tin thất lạc</a>
-        <a href="login.html">Đăng nhập</a>
+        <a id="lf-nav-login" href="login.html">Đăng nhập</a>
+        <span class="lf-account" id="lf-account" hidden>
+          <span class="lf-account-name" id="lf-account-name"></span>
+          <button class="lf-link-button" id="lf-logout" type="button">Đăng xuất</button>
+        </span>
       </nav>
     </div>
   </header>
@@ -31,14 +40,19 @@
   <main id="lf-main">
     <section class="lf-hero">
       <div class="lf-container lf-hero-inner">
-        <div>
+        <div class="lf-hero-copy">
           <span class="lf-eyebrow">Kết nối cộng đồng UTC2</span>
           <h1>Tìm lại món đồ<br><span>thất lạc của bạn.</span></h1>
           <p>Đăng tin báo mất hoặc nhặt được để mọi người trong trường cùng hỗ trợ tìm chủ nhân.</p>
+          <ul class="lf-stats" aria-label="Thống kê tin thất lạc">
+            <li><strong id="lf-stat-lost">0</strong><span>Đang tìm đồ</span></li>
+            <li><strong id="lf-stat-found">0</strong><span>Đang tìm chủ nhân</span></li>
+            <li><strong id="lf-stat-resolved">0</strong><span>Đã trao trả</span></li>
+          </ul>
         </div>
         <div class="lf-hero-actions">
           <button class="lf-button lf-button-primary" id="lf-open-form" type="button">＋ Đăng tin mới</button>
-          <span>Chia sẻ thông tin liên hệ để kết nối nhanh hơn.</span>
+          <span id="lf-hero-note">Đăng nhập tài khoản sinh viên để đăng tin.</span>
         </div>
       </div>
     </section>
@@ -47,16 +61,21 @@
       <div class="lf-section-heading">
         <div>
           <span class="lf-eyebrow">Bảng tin cộng đồng</span>
-          <h2 id="lf-list-title">Tin báo mất & nhặt được</h2>
+          <h2 id="lf-list-title">Tin báo mất &amp; nhặt được</h2>
         </div>
         <p id="lf-result-count" aria-live="polite"></p>
       </div>
 
-      <div class="lf-toolbar">
+      <div class="lf-tabs" id="lf-tabs" role="tablist" aria-label="Phạm vi tin" hidden>
+        <button class="lf-tab is-active" id="lf-tab-all" type="button" role="tab" aria-selected="true" data-tab="all">Tất cả tin</button>
+        <button class="lf-tab" id="lf-tab-mine" type="button" role="tab" aria-selected="false" data-tab="mine">Tin của tôi</button>
+      </div>
+
+      <form class="lf-toolbar" id="lf-toolbar" role="search" aria-label="Tìm kiếm và lọc tin" autocomplete="off">
         <label class="lf-search">
           <span class="lf-visually-hidden">Tìm theo tên đồ vật</span>
           <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>
-          <input id="lf-search" type="search" placeholder="Tìm theo tên đồ vật..." autocomplete="off">
+          <input id="lf-search" type="search" maxlength="100" placeholder="Tìm theo tên đồ vật, địa điểm...">
         </label>
         <label>
           <span class="lf-visually-hidden">Lọc theo loại tin</span>
@@ -67,6 +86,12 @@
           </select>
         </label>
         <label>
+          <span class="lf-visually-hidden">Lọc theo danh mục</span>
+          <select id="lf-category-filter">
+            <option value="all">Tất cả danh mục</option>
+          </select>
+        </label>
+        <label>
           <span class="lf-visually-hidden">Lọc theo trạng thái</span>
           <select id="lf-status-filter">
             <option value="all">Tất cả trạng thái</option>
@@ -74,11 +99,21 @@
             <option value="resolved">Đã trao trả</option>
           </select>
         </label>
-      </div>
+        <label>
+          <span class="lf-visually-hidden">Sắp xếp</span>
+          <select id="lf-sort">
+            <option value="newest">Mới nhất</option>
+            <option value="oldest">Cũ nhất</option>
+          </select>
+        </label>
+        <button class="lf-button lf-button-ghost" id="lf-reset" type="button" hidden>Xóa bộ lọc</button>
+      </form>
 
-      <p class="lf-storage-note">Tin đăng được lưu trên trình duyệt của thiết bị này.</p>
       <p class="lf-error" id="lf-storage-error" role="alert" hidden></p>
       <div class="lf-list" id="lf-list" aria-live="polite"></div>
+      <div class="lf-more" id="lf-more" hidden>
+        <button class="lf-button lf-button-outline" id="lf-load-more" type="button">Xem thêm tin</button>
+      </div>
       <div class="lf-empty" id="lf-empty" hidden>
         <span aria-hidden="true">⌕</span>
         <h3 id="lf-empty-title">Chưa có tin phù hợp</h3>
@@ -95,74 +130,145 @@
     </div>
   </footer>
 
+  <!-- Biểu mẫu đăng / sửa tin -->
   <dialog class="lf-dialog" id="lf-form-dialog" aria-labelledby="lf-form-title">
-    <form class="lf-dialog-card" id="lf-report-form">
+    <form class="lf-dialog-card" id="lf-report-form" novalidate>
       <div class="lf-dialog-heading">
         <div><span class="lf-eyebrow">Chia sẻ với cộng đồng</span><h2 id="lf-form-title">Đăng tin thất lạc</h2></div>
         <button class="lf-close" type="button" data-close-dialog aria-label="Đóng">×</button>
       </div>
-      <label class="lf-field">Loại tin
-        <select name="type" required>
-          <option value="lost">Tôi bị mất đồ</option>
-          <option value="found">Tôi nhặt được đồ</option>
-        </select>
-      </label>
-      <label class="lf-field">Tên đồ vật
-        <input name="itemName" type="text" maxlength="100" required placeholder="Ví dụ: Bình nước màu xanh">
-      </label>
-      <label class="lf-field">Mô tả chi tiết
-        <textarea name="description" rows="3" maxlength="600" required placeholder="Đặc điểm nhận dạng, thời gian hoặc thông tin hữu ích..."></textarea>
-      </label>
+
+      <fieldset class="lf-segment" aria-label="Loại tin">
+        <legend class="lf-visually-hidden">Loại tin</legend>
+        <label><input type="radio" name="type" value="lost" checked><span>Tôi bị mất đồ</span></label>
+        <label><input type="radio" name="type" value="found"><span>Tôi nhặt được đồ</span></label>
+      </fieldset>
+
       <div class="lf-field-row">
-        <label class="lf-field">Địa điểm
-          <input name="location" type="text" maxlength="120" required placeholder="Ví dụ: Thư viện UTC2">
-        </label>
-        <label class="lf-field">Ngày xảy ra / nhặt được
-          <input name="date" type="date" required>
-        </label>
+        <div class="lf-field">
+          <label for="lf-f-itemName">Tên đồ vật <em>*</em></label>
+          <input id="lf-f-itemName" name="itemName" type="text" maxlength="100" placeholder="Ví dụ: Bình nước màu xanh" aria-describedby="lf-e-itemName">
+          <small class="lf-field-error" id="lf-e-itemName" role="alert"></small>
+        </div>
+        <div class="lf-field">
+          <label for="lf-f-category">Danh mục <em>*</em></label>
+          <select id="lf-f-category" name="category" aria-describedby="lf-e-category"></select>
+          <small class="lf-field-error" id="lf-e-category" role="alert"></small>
+        </div>
       </div>
-      <label class="lf-field">Tên người liên hệ
-        <input name="contactName" type="text" maxlength="80" required placeholder="Tên của bạn">
-      </label>
+
+      <div class="lf-field">
+        <label for="lf-f-description">Mô tả chi tiết <em>*</em></label>
+        <textarea id="lf-f-description" name="description" rows="3" maxlength="600" placeholder="Đặc điểm nhận dạng, thời gian hoặc thông tin hữu ích..." aria-describedby="lf-e-description lf-c-description"></textarea>
+        <div class="lf-field-foot"><small class="lf-field-error" id="lf-e-description" role="alert"></small><small class="lf-counter" id="lf-c-description">0/600</small></div>
+      </div>
+
       <div class="lf-field-row">
-        <label class="lf-field">Số điện thoại
-          <input name="phone" type="tel" maxlength="24" autocomplete="tel" placeholder="Không bắt buộc">
-        </label>
-        <label class="lf-field">Email
-          <input name="email" type="email" maxlength="120" autocomplete="email" placeholder="Không bắt buộc">
-        </label>
+        <div class="lf-field">
+          <label for="lf-f-location">Địa điểm <em>*</em></label>
+          <input id="lf-f-location" name="location" type="text" maxlength="120" placeholder="Ví dụ: Thư viện UTC2" aria-describedby="lf-e-location">
+          <small class="lf-field-error" id="lf-e-location" role="alert"></small>
+        </div>
+        <div class="lf-field">
+          <label for="lf-f-date">Ngày xảy ra / nhặt được <em>*</em></label>
+          <input id="lf-f-date" name="date" type="date" aria-describedby="lf-e-date">
+          <small class="lf-field-error" id="lf-e-date" role="alert"></small>
+        </div>
       </div>
-      <p class="lf-form-hint">Cung cấp ít nhất số điện thoại hoặc email để mọi người có thể liên hệ.</p>
+
+      <div class="lf-field">
+        <span class="lf-label" id="lf-image-label">Hình ảnh (không bắt buộc)</span>
+        <div class="lf-upload" id="lf-upload">
+          <input id="lf-f-image" name="image" type="file" accept="image/jpeg,image/png,image/webp" aria-labelledby="lf-image-label" aria-describedby="lf-e-image">
+          <img id="lf-image-preview" alt="Xem trước ảnh đồ vật" width="96" height="96" hidden>
+          <button class="lf-link-button" id="lf-image-remove" type="button" hidden>Xóa ảnh</button>
+        </div>
+        <small class="lf-form-hint">JPG, PNG hoặc WebP, tối đa 5 MB. Ảnh được tự động thu nhỏ trước khi lưu.</small>
+        <small class="lf-field-error" id="lf-e-image" role="alert"></small>
+      </div>
+
+      <div class="lf-field">
+        <label for="lf-f-contactName">Tên người liên hệ <em>*</em></label>
+        <input id="lf-f-contactName" name="contactName" type="text" maxlength="80" placeholder="Tên của bạn" autocomplete="name" aria-describedby="lf-e-contactName">
+        <small class="lf-field-error" id="lf-e-contactName" role="alert"></small>
+      </div>
+      <div class="lf-field-row">
+        <div class="lf-field">
+          <label for="lf-f-phone">Số điện thoại</label>
+          <input id="lf-f-phone" name="phone" type="tel" maxlength="16" autocomplete="tel" placeholder="0901234567" aria-describedby="lf-e-phone">
+          <small class="lf-field-error" id="lf-e-phone" role="alert"></small>
+        </div>
+        <div class="lf-field">
+          <label for="lf-f-email">Email</label>
+          <input id="lf-f-email" name="email" type="email" maxlength="120" autocomplete="email" placeholder="ten@example.com" aria-describedby="lf-e-email">
+          <small class="lf-field-error" id="lf-e-email" role="alert"></small>
+        </div>
+      </div>
+      <p class="lf-form-hint">Cung cấp ít nhất số điện thoại hoặc email. Thông tin liên hệ chỉ hiển thị với người đã đăng nhập.</p>
+      <p class="lf-form-hint" id="lf-form-moderation">Tin sẽ hiển thị công khai sau khi quản trị viên duyệt.</p>
       <p class="lf-error" id="lf-form-error" role="alert" hidden></p>
       <div class="lf-dialog-actions">
         <button class="lf-button lf-button-outline" type="button" data-close-dialog>Hủy</button>
-        <button class="lf-button lf-button-primary" type="submit">Đăng tin</button>
+        <button class="lf-button lf-button-primary" id="lf-submit" type="submit">Đăng tin</button>
       </div>
     </form>
   </dialog>
 
+  <!-- Chi tiết tin -->
   <dialog class="lf-dialog" id="lf-detail-dialog" aria-labelledby="lf-detail-title">
     <div class="lf-dialog-card">
       <div class="lf-dialog-heading">
         <div><span class="lf-eyebrow" id="lf-detail-type"></span><h2 id="lf-detail-title"></h2></div>
         <button class="lf-close" type="button" data-close-dialog aria-label="Đóng">×</button>
       </div>
-      <p class="lf-detail-status" id="lf-detail-status"></p>
+      <img class="lf-detail-image" id="lf-detail-image" alt="" hidden>
+      <div class="lf-detail-badges">
+        <span class="lf-status" id="lf-detail-status"></span>
+        <span class="lf-chip" id="lf-detail-category"></span>
+        <span class="lf-chip lf-chip-warn" id="lf-detail-moderation" hidden></span>
+      </div>
       <p class="lf-detail-description" id="lf-detail-description"></p>
       <dl class="lf-detail-list">
+        <div><dt>Mã tin</dt><dd id="lf-detail-code"></dd></div>
         <div><dt>Địa điểm</dt><dd id="lf-detail-location"></dd></div>
         <div><dt>Thời gian</dt><dd id="lf-detail-date"></dd></div>
         <div><dt>Người liên hệ</dt><dd id="lf-detail-contact"></dd></div>
       </dl>
-      <div class="lf-contact-actions" id="lf-contact-actions"></div>
+      <div class="lf-contact" id="lf-contact"></div>
       <p class="lf-error" id="lf-detail-error" role="alert" hidden></p>
-      <div class="lf-dialog-actions lf-detail-actions">
+      <div class="lf-dialog-actions lf-detail-actions" id="lf-owner-actions" hidden>
         <button class="lf-button lf-button-outline" id="lf-toggle-status" type="button"></button>
-        <button class="lf-button lf-button-primary" type="button" data-close-dialog>Đóng</button>
+        <button class="lf-button lf-button-outline" id="lf-edit" type="button">Sửa tin</button>
+        <button class="lf-button lf-button-danger" id="lf-delete" type="button">Xóa tin</button>
       </div>
     </div>
   </dialog>
 
-  <script src="script/lost-found.js"></script>
+  <!-- Hộp thoại xác nhận và nhắc đăng nhập -->
+  <dialog class="lf-dialog lf-dialog-small" id="lf-confirm-dialog" aria-labelledby="lf-confirm-title">
+    <div class="lf-dialog-card">
+      <h2 id="lf-confirm-title">Xác nhận</h2>
+      <p id="lf-confirm-message"></p>
+      <div class="lf-dialog-actions">
+        <button class="lf-button lf-button-outline" id="lf-confirm-cancel" type="button">Hủy</button>
+        <button class="lf-button lf-button-danger" id="lf-confirm-ok" type="button">Đồng ý</button>
+      </div>
+    </div>
+  </dialog>
+
+  <dialog class="lf-dialog lf-dialog-small" id="lf-login-dialog" aria-labelledby="lf-login-title">
+    <div class="lf-dialog-card">
+      <h2 id="lf-login-title">Cần đăng nhập</h2>
+      <p id="lf-login-message">Vui lòng đăng nhập để tiếp tục.</p>
+      <div class="lf-dialog-actions">
+        <button class="lf-button lf-button-outline" type="button" data-close-dialog>Để sau</button>
+        <a class="lf-button lf-button-primary" href="login.html">Đăng nhập</a>
+      </div>
+    </div>
+  </dialog>
+
+  <div class="lf-toasts" id="lf-toasts" role="status" aria-live="polite"></div>
+
+  <script src="script/lost-found.js" defer></script>
 </body>
 </html>
