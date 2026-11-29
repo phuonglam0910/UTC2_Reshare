@@ -3,60 +3,190 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Tổng quan | Quản trị UTC2 RESHARE</title>
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#124e7f">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+  <title>Trang quản trị | Reshare UTC2</title>
+  <link rel="icon" href="assets/reshare-mark.png" type="image/png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style/admin.css">
   <link rel="stylesheet" href="style/dashboard.css">
 </head>
-<body data-page="dashboard" data-title="Tổng quan">
-  <a class="skip-link" href="#content">Bỏ qua điều hướng</a>
+<body>
+  <!-- Màn hình chặn truy cập khi chưa đăng nhập quản trị -->
+  <section class="ad-gate" id="ad-gate" hidden>
+    <div class="ad-gate-card">
+      <img src="assets/reshare-mark.png" alt="" width="56" height="56">
+      <h1>Khu vực dành cho quản trị viên</h1>
+      <p>Vui lòng đăng nhập bằng tài khoản quản trị để tiếp tục.</p>
+      <a class="ad-btn ad-btn-primary" href="login.html">Đăng nhập</a>
+      <a class="ad-link" href="index.html">← Về trang chủ</a>
+    </div>
+  </section>
 
-  <div class="shell" id="shell">
-    <!-- Sidebar và Header được admin.js dựng tự động -->
-    <aside class="sidebar" id="sidebar" aria-label="Thanh điều hướng"></aside>
-    <div class="sidebar-overlay" id="sidebar-overlay"></div>
+  <div class="ad-app" id="ad-app" hidden>
+    <aside class="ad-sidebar" aria-label="Menu quản trị">
+      <a class="ad-brand" href="index.html" aria-label="Reshare UTC2 - Trang chủ">
+        <img src="assets/reshare-mark.png" alt="" width="40" height="40">
+        <span><strong>Reshare <b>UTC2</b></strong><small>Quản trị hệ thống</small></span>
+      </a>
+      <nav class="ad-nav" id="ad-nav">
+        <a href="#overview" data-view="overview">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg>
+          <span>Thống kê</span>
+        </a>
+        <a href="#posts" data-view="posts">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5M9 13h7M9 17h7"/></svg>
+          <span>Quản lý tin đăng</span><em class="ad-count" id="ad-nav-pending" hidden>0</em>
+        </a>
+        <a href="#users" data-view="users">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6M16 4.8a3.5 3.5 0 0 1 0 6.4M18 14.4c2.2.6 3.5 2.6 3.5 5.6"/></svg>
+          <span>Tài khoản</span>
+        </a>
+      </nav>
+      <div class="ad-sidebar-foot">
+        <a href="index.html">← Về trang chủ</a>
+        <button class="ad-sidebar-logout" id="ad-logout" type="button">Đăng xuất</button>
+      </div>
+    </aside>
+    <div class="ad-sidebar-resizer" id="ad-sidebar-resizer" role="separator" aria-label="Kéo thay đổi độ rộng thanh bên" aria-orientation="vertical" tabindex="0"></div>
 
-    <div class="main">
-      <header class="topbar" id="topbar"></header>
-
-      <main class="content" id="content" tabindex="-1">
-        <section class="stat-grid" id="stat-cards" aria-label="Thống kê nhanh"></section>
-
-        <template id="status-card-template">
-          <section class="card status-card" aria-labelledby="status-title">
-            <div class="card__head">
-              <h2 class="card__title" id="status-title">Tin đăng theo trạng thái</h2>
-            </div>
-            <div class="donut-wrap">
-              <div class="donut" id="status-donut" role="img" aria-label="Biểu đồ tròn trạng thái tin đăng">
-                <div class="donut__center"><strong id="donut-total">0</strong><span>tin</span></div>
-              </div>
-              <ul class="legend" id="status-legend" aria-label="Chú giải trạng thái tin đăng"></ul>
-            </div>
-          </section>
-        </template>
-
-        <div class="dash-grid">
-          <section class="card" aria-labelledby="type-title">
-            <h2 class="card__title" id="type-title">Số tin theo loại</h2>
-            <ul class="bars" id="type-chart"></ul>
-          </section>
-
-          <section class="card" aria-labelledby="pending-title">
-            <div class="card__head">
-              <h2 class="card__title" id="pending-title">Tin chờ duyệt mới nhất</h2>
-              <a class="btn btn--ghost" href="posts.html?status=pending">Xem tất cả</a>
-            </div>
-            <ul class="pending-list" id="pending-list"></ul>
-          </section>
+    <div class="ad-main">
+      <header class="ad-topbar">
+        <div>
+          <h1 id="ad-title">Thống kê hệ thống</h1>
+          <p id="ad-subtitle">Tổng quan hoạt động của cộng đồng Reshare UTC2.</p>
         </div>
+        <div class="ad-admin-chip"><span class="ad-avatar" aria-hidden="true">QTV</span><span id="ad-admin-name">Quản trị viên</span></div>
+      </header>
+
+      <main class="ad-content" id="ad-content">
+        <p class="ad-error" id="ad-error" role="alert" hidden></p>
+
+        <!-- ===== THỐNG KÊ ===== -->
+        <section class="ad-view" id="view-overview" aria-labelledby="ad-title">
+          <div class="ad-stat-grid" id="ad-stat-grid"></div>
+
+          <div class="ad-grid-2">
+            <article class="ad-card">
+              <header class="ad-card-head"><h2>Tin chờ duyệt</h2><a class="ad-link" href="#posts" id="ad-see-pending">Xem tất cả</a></header>
+              <ul class="ad-queue" id="ad-queue"></ul>
+              <p class="ad-muted" id="ad-queue-empty" hidden>Không có tin nào đang chờ duyệt. 🎉</p>
+            </article>
+            <article class="ad-card">
+              <header class="ad-card-head"><h2>Tin theo loại</h2></header>
+              <div class="ad-bars" id="chart-kind"></div>
+              <header class="ad-card-head ad-card-head-sub"><h2>Trạng thái kiểm duyệt</h2></header>
+              <div class="ad-bars" id="chart-mod"></div>
+            </article>
+          </div>
+
+          <div class="ad-grid-3">
+            <article class="ad-card"><header class="ad-card-head"><h2>Danh mục trao đổi</h2></header><div class="ad-bars" id="chart-ex-cat"></div></article>
+            <article class="ad-card"><header class="ad-card-head"><h2>Danh mục thất lạc</h2></header><div class="ad-bars" id="chart-lf-cat"></div></article>
+            <article class="ad-card"><header class="ad-card-head"><h2>Tin đăng 7 ngày gần nhất</h2></header><div class="ad-bars" id="chart-days"></div></article>
+          </div>
+
+        </section>
+
+        <!-- ===== TIN ĐĂNG ===== -->
+        <section class="ad-view" id="view-posts" aria-label="Quản lý tin đăng" hidden>
+          <form class="ad-toolbar" id="ad-post-filters" role="search" autocomplete="off">
+            <label class="ad-search">
+              <span class="ad-sr">Tìm tin đăng</span>
+              <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>
+              <input id="post-q" type="search" maxlength="100" placeholder="Tìm theo tên, mã tin, người đăng...">
+            </label>
+            <label><span class="ad-sr">Loại tin</span>
+              <select id="post-kind">
+                <option value="all">Tất cả loại tin</option>
+                <option value="exchange">Trao đổi đồ cũ</option>
+                <option value="lost">Báo mất</option>
+                <option value="found">Nhặt được</option>
+              </select>
+            </label>
+            <label><span class="ad-sr">Trạng thái kiểm duyệt</span>
+              <select id="post-mod">
+                <option value="all">Mọi trạng thái duyệt</option>
+                <option value="pending">Chờ duyệt</option>
+                <option value="approved">Đã duyệt</option>
+                <option value="hidden">Đã ẩn</option>
+              </select>
+            </label>
+          </form>
+          <p class="ad-result" id="post-count" aria-live="polite"></p>
+          <div class="ad-table-wrap">
+            <table class="ad-table">
+              <thead><tr><th>Mã</th><th>Tin đăng</th><th>Loại</th><th>Người đăng</th><th>Ngày</th><th>Kiểm duyệt</th><th class="ad-right">Thao tác</th></tr></thead>
+              <tbody id="post-body"></tbody>
+            </table>
+          </div>
+          <div class="ad-empty" id="post-empty" hidden><span aria-hidden="true">⌕</span><p>Không có tin phù hợp.</p></div>
+        </section>
+
+        <!-- ===== TÀI KHOẢN ===== -->
+        <section class="ad-view" id="view-users" aria-label="Quản lý tài khoản" hidden>
+          <form class="ad-toolbar" id="ad-user-filters" role="search" autocomplete="off">
+            <label class="ad-search">
+              <span class="ad-sr">Tìm tài khoản</span>
+              <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>
+              <input id="user-q" type="search" maxlength="100" placeholder="Tìm theo họ tên, email, mã sinh viên...">
+            </label>
+            <label><span class="ad-sr">Vai trò</span>
+              <select id="user-role">
+                <option value="all">Mọi vai trò</option>
+                <option value="admin">Quản trị viên</option>
+                <option value="user">Người dùng</option>
+              </select>
+            </label>
+            <label><span class="ad-sr">Trạng thái</span>
+              <select id="user-status">
+                <option value="all">Mọi trạng thái</option>
+                <option value="active">Đang hoạt động</option>
+                <option value="locked">Đã khóa</option>
+              </select>
+            </label>
+          </form>
+          <p class="ad-result" id="user-count" aria-live="polite"></p>
+          <div class="ad-table-wrap">
+            <table class="ad-table">
+              <thead><tr><th>Họ và tên</th><th>Email</th><th>Mã SV</th><th>Vai trò</th><th>Ngày tạo</th><th>Trạng thái</th><th class="ad-right">Thao tác</th></tr></thead>
+              <tbody id="user-body"></tbody>
+            </table>
+          </div>
+          <div class="ad-empty" id="user-empty" hidden><span aria-hidden="true">⌕</span><p>Không có tài khoản phù hợp.</p></div>
+          <p class="ad-muted ad-note">Tài khoản bị khóa sẽ không thể đăng nhập hoặc đăng tin. Tài khoản quản trị không thể bị khóa.</p>
+        </section>
       </main>
     </div>
   </div>
 
-  <script src="script/admin.js"></script>
-  <script src="script/dashboard.js"></script>
+  <dialog class="ad-dialog" id="ad-detail" aria-labelledby="ad-detail-title">
+    <div class="ad-dialog-card">
+      <div class="ad-dialog-head">
+        <div><span class="ad-eyebrow" id="ad-detail-kind"></span><h2 id="ad-detail-title"></h2></div>
+        <button class="ad-close" type="button" data-close aria-label="Đóng">×</button>
+      </div>
+      <img class="ad-detail-img" id="ad-detail-img" alt="" hidden>
+      <div class="ad-badges" id="ad-detail-badges"></div>
+      <dl class="ad-detail-list" id="ad-detail-list"></dl>
+      <div class="ad-dialog-actions" id="ad-detail-actions"></div>
+    </div>
+  </dialog>
+
+  <dialog class="ad-dialog ad-dialog-small" id="ad-confirm" aria-labelledby="ad-confirm-title">
+    <div class="ad-dialog-card">
+      <h2 id="ad-confirm-title">Xác nhận</h2>
+      <p id="ad-confirm-msg"></p>
+      <div class="ad-dialog-actions">
+        <button class="ad-btn ad-btn-outline" id="ad-confirm-cancel" type="button">Hủy</button>
+        <button class="ad-btn ad-btn-danger" id="ad-confirm-ok" type="button">Đồng ý</button>
+      </div>
+    </div>
+  </dialog>
+
+  <div class="ad-toasts" id="ad-toasts" role="status" aria-live="polite"></div>
+  <script src="script/dashboard.js" defer></script>
 </body>
 </html>
