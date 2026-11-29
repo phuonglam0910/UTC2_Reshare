@@ -1,5 +1,5 @@
 /* =============================================================
-   lost-found.js – Trang "Tìm đồ thất lạc" (Thành viên 3)
+   lost-found.js – Trang "Tìm đồ thất lạc" 
    -------------------------------------------------------------
    1. Cấu hình & hằng số        6. Danh sách, lọc, phân trang
    2. Tiện ích                  7. Chi tiết tin & liên hệ
