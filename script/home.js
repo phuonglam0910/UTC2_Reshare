@@ -1,8 +1,6 @@
 (function () {
   'use strict';
 
-  const menuToggle = document.querySelector('.menu-toggle');
-  const navigation = document.getElementById('primary-navigation');
   const tabs = Array.from(document.querySelectorAll('[data-listing-type]'));
   const filters = Array.from(document.querySelectorAll('[data-category]'));
   const cards = Array.from(document.querySelectorAll('.listing-card'));
@@ -37,30 +35,6 @@
     searchStatus.textContent = visibleCount
       ? 'Tìm thấy ' + visibleCount + ' tin.'
       : 'Không tìm thấy tin phù hợp.';
-  }
-
-  function closeNavigation() {
-    if (!menuToggle || !navigation) return;
-    menuToggle.setAttribute('aria-expanded', 'false');
-    menuToggle.querySelector('.menu-toggle-label').textContent = 'Mở menu';
-    navigation.classList.remove('is-open');
-  }
-
-  if (menuToggle && navigation) {
-    menuToggle.addEventListener('click', function () {
-      const isOpen = menuToggle.getAttribute('aria-expanded') === 'true';
-      menuToggle.setAttribute('aria-expanded', String(!isOpen));
-      menuToggle.querySelector('.menu-toggle-label').textContent = isOpen ? 'Mở menu' : 'Đóng menu';
-      navigation.classList.toggle('is-open', !isOpen);
-    });
-
-    navigation.addEventListener('click', function (event) {
-      if (event.target.closest('a')) closeNavigation();
-    });
-
-    document.addEventListener('keydown', function (event) {
-      if (event.key === 'Escape') closeNavigation();
-    });
   }
 
   tabs.forEach(function (tab) {

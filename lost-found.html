@@ -14,25 +14,48 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style/lost-found.css">
+  <link rel="stylesheet" href="style/nav.css">
 </head>
 <body>
   <a class="lf-skip-link" href="#lf-main">Bỏ qua điều hướng</a>
 
-  <header class="lf-header">
-    <div class="lf-container lf-header-inner">
-      <a class="lf-brand" href="index.html" aria-label="Reshare UTC2 - Trang chủ">
-        <img src="assets/reshare-mark.png" alt="" width="42" height="42">
-        <span><strong>Reshare <b>UTC2</b></strong><small>Chia sẻ để hành trình thêm xanh</small></span>
-      </a>
-      <nav class="lf-navigation" aria-label="Điều hướng chính">
-        <a href="index.html">Trang chủ</a>
-        <a href="item-exchange.html">Trao đổi đồ cũ</a>
-        <a class="is-current" href="lost-found.html" aria-current="page">Tin thất lạc</a>
-        <a id="lf-nav-login" href="login.html">Đăng nhập</a>
-        <span class="lf-account" id="lf-account" hidden>
-          <span class="lf-account-name" id="lf-account-name"></span>
-          <button class="lf-link-button" id="lf-logout" type="button">Đăng xuất</button>
+  <header class="site-header">
+    <div class="site-header-inner">
+      <a class="brand" href="index.html" aria-label="Reshare UTC2 - Trang chủ">
+        <img class="brand-mark" src="assets/reshare-mark.png" alt="">
+        <span class="brand-copy">
+          <strong>Reshare <span>UTC2</span></strong>
+          <small>Chia sẻ để hành trình thêm xanh</small>
         </span>
+      </a>
+
+      <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="primary-navigation">
+        <span class="menu-toggle-label">Mở menu</span>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+      </button>
+
+      <nav class="primary-navigation" id="primary-navigation" aria-label="Điều hướng chính">
+        <a class="nav-link" href="index.html">Trang chủ</a>
+        <a class="nav-link" href="item-exchange.html">Trao đổi đồ cũ</a>
+        <a class="nav-link is-current" href="lost-found.html" aria-current="page">Tin thất lạc</a>
+        <a class="nav-link" href="index.html#gioi-thieu">Giới thiệu</a>
+        <div class="nav-auth" id="nav-auth">
+          <a class="nav-btn nav-btn-outline nav-login" href="login.html">Đăng nhập</a>
+          <a class="nav-btn nav-btn-primary nav-register" href="login.html#register">Tham gia ngay</a>
+        </div>
+        <div class="nav-account-wrap" id="nav-account-wrap" hidden>
+          <span class="nav-divider" aria-hidden="true">|</span>
+          <div class="nav-account">
+            <button class="nav-account-trigger" id="nav-account-trigger" type="button" aria-expanded="false" aria-haspopup="menu" aria-controls="nav-account-menu">
+              <span class="nav-account-name" id="nav-account-name"></span>
+              <svg class="nav-account-arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+            </button>
+            <div class="nav-account-menu" id="nav-account-menu" role="menu" hidden>
+              <button class="nav-account-item" id="nav-logout" type="button" role="menuitem">Đăng xuất</button>
+              <button class="nav-account-item is-danger" id="nav-delete-account" type="button" role="menuitem">Xóa tài khoản</button>
+            </div>
+          </div>
+        </div>
       </nav>
     </div>
   </header>
@@ -269,6 +292,7 @@
 
   <div class="lf-toasts" id="lf-toasts" role="status" aria-live="polite"></div>
 
+  <script src="script/nav.js" defer></script>
   <script src="script/lost-found.js" defer></script>
 </body>
 </html>

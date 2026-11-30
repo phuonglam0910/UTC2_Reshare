@@ -11,12 +11,13 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style/home.css">
+  <link rel="stylesheet" href="style/nav.css">
 </head>
 <body>
   <a class="skip-link" href="#main-content">Bỏ qua điều hướng</a>
 
   <header class="site-header">
-    <div class="container header-inner">
+    <div class="site-header-inner">
       <a class="brand" href="index.html" aria-label="Reshare UTC2 - Trang chủ">
         <img class="brand-mark" src="assets/reshare-mark.png" alt="">
         <span class="brand-copy">
@@ -35,8 +36,23 @@
         <a class="nav-link" href="item-exchange.html">Trao đổi đồ cũ</a>
         <a class="nav-link" href="lost-found.html">Tin thất lạc</a>
         <a class="nav-link" href="#gioi-thieu">Giới thiệu</a>
-        <a class="button button-outline nav-login" href="login.html">Đăng nhập</a>
-        <a class="button button-primary nav-register" href="login.html#register">Tham gia ngay</a>
+        <div class="nav-auth" id="nav-auth">
+          <a class="nav-btn nav-btn-outline nav-login" href="login.html">Đăng nhập</a>
+          <a class="nav-btn nav-btn-primary nav-register" href="login.html#register">Tham gia ngay</a>
+        </div>
+        <div class="nav-account-wrap" id="nav-account-wrap" hidden>
+          <span class="nav-divider" aria-hidden="true">|</span>
+          <div class="nav-account">
+            <button class="nav-account-trigger" id="nav-account-trigger" type="button" aria-expanded="false" aria-haspopup="menu" aria-controls="nav-account-menu">
+              <span class="nav-account-name" id="nav-account-name"></span>
+              <svg class="nav-account-arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+            </button>
+            <div class="nav-account-menu" id="nav-account-menu" role="menu" hidden>
+              <button class="nav-account-item" id="nav-logout" type="button" role="menuitem">Đăng xuất</button>
+              <button class="nav-account-item is-danger" id="nav-delete-account" type="button" role="menuitem">Xóa tài khoản</button>
+            </div>
+          </div>
+        </div>
       </nav>
     </div>
   </header>
@@ -344,6 +360,7 @@
     </div>
   </footer>
 
+  <script src="script/nav.js" defer></script>
   <script src="script/home.js"></script>
 </body>
 </html>

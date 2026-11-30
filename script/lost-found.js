@@ -207,22 +207,8 @@
   const canPost = function () { return Boolean(session) && session.role !== 'admin'; };
   const isOwner = function (report) { return Boolean(session) && report.ownerId === session.id; };
 
-  function logout() {
-    try {
-      window.localStorage.removeItem(KEYS.session);
-      ['utc2-authenticated', 'utc2-user-name', 'utc2-user-email', 'utc2-user-role']
-        .forEach(function (key) { window.sessionStorage.removeItem(key); });
-    } catch (error) { /* bỏ qua */ }
-    refreshSession();
-    closeDialog(el.detailDialog);
-    toast('Đã đăng xuất.', 'success');
-  }
-
   function refreshSession() {
     session = readSession();
-    $('lf-nav-login').hidden = Boolean(session);
-    $('lf-account').hidden = !session;
-    if (session) $('lf-account-name').textContent = session.fullName;
     el.tabs.hidden = !session;
     if (!session && state.tab === 'mine') setTab('all');
     const note = $('lf-hero-note');
@@ -919,7 +905,11 @@
     });
     $('lf-delete').addEventListener('click', deleteSelected);
     $('lf-toggle-status').addEventListener('click', toggleSelected);
-    $('lf-logout').addEventListener('click', logout);
+    window.addEventListener('utc2:auth-changed', function () {
+      refreshSession();
+      closeDialog(el.detailDialog);
+      toast('Đã cập nhật trạng thái tài khoản.', 'success');
+    });
 
     // Đồng bộ giữa các tab / khi quản trị viên duyệt tin
     window.addEventListener('storage', function (event) {

@@ -206,6 +206,22 @@ async function handleApi(req, res, url) {
     return;
   }
 
+  const userMatch = url.pathname.match(/^\/api\/users\/([^/]+)$/);
+  if (req.method === 'DELETE' && userMatch) {
+    const id = decodeURIComponent(userMatch[1]);
+    if (id === 'admin') {
+      sendJson(res, 403, { message: 'Không thể xóa tài khoản quản trị mặc định.' });
+      return;
+    }
+    const result = db.prepare('DELETE FROM users WHERE id = ?').run(id);
+    if (result.changes === 0) {
+      sendJson(res, 404, { message: 'Không tìm thấy tài khoản.' });
+      return;
+    }
+    sendJson(res, 200, { deleted: true, id });
+    return;
+  }
+
   sendJson(res, 404, { message: 'Không tìm thấy API.' });
 }
 
