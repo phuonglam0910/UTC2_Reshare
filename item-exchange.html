@@ -102,8 +102,13 @@
             <option value="all">Tất cả trạng thái</option>
             <option value="open">Đang trao đổi</option>
             <option value="completed">Đã trao đổi</option>
+            <option value="pending">Chờ duyệt</option>
+            <option value="hidden">Đang ẩn</option>
           </select>
         </label>
+      </div>
+      <div class="ex-list-controls">
+        <button class="ex-button ex-button-outline" id="ex-view-mine" type="button" hidden>Tin của tôi</button>
       </div>
 
       <p class="ex-storage-note">Tin đăng được lưu trên trình duyệt của thiết bị này.</p>
@@ -155,6 +160,13 @@
           </select>
         </label>
       </div>
+      <label class="ex-field">Ảnh món đồ (không bắt buộc)
+        <input id="ex-image-input" name="image" type="file" accept="image/jpeg,image/png,image/webp">
+      </label>
+      <div class="ex-image-preview-wrap" id="ex-image-preview-wrap" hidden>
+        <img id="ex-image-preview" alt="Ảnh xem trước món đồ">
+        <button class="ex-button ex-button-outline" id="ex-image-remove" type="button">Bỏ ảnh</button>
+      </div>
       <label class="ex-field">Mô tả thêm
         <textarea name="description" rows="3" maxlength="600" placeholder="Mô tả đặc điểm, tình trạng hoặc cách trao đổi mong muốn..."></textarea>
       </label>
@@ -181,12 +193,28 @@
     </form>
   </dialog>
 
+  <dialog class="ex-dialog" id="ex-login-dialog" aria-labelledby="ex-login-title">
+    <div class="ex-dialog-card">
+      <div class="ex-dialog-heading">
+        <div><span class="ex-eyebrow">Cần đăng nhập</span><h2 id="ex-login-title">Đăng nhập để đăng tin trao đổi</h2></div>
+        <button class="ex-close" type="button" data-close-dialog aria-label="Đóng">×</button>
+      </div>
+      <p class="ex-form-hint" id="ex-login-message">Đăng nhập hoặc tạo tài khoản sinh viên để đăng, sửa và quản lý tin của bạn.</p>
+      <div class="ex-dialog-actions">
+        <button class="ex-button ex-button-outline" type="button" data-close-dialog>Để sau</button>
+        <a class="ex-button ex-button-outline" href="login.html?next=item-exchange.html#register">Đăng ký</a>
+        <a class="ex-button ex-button-primary" href="login.html?next=item-exchange.html">Đăng nhập</a>
+      </div>
+    </div>
+  </dialog>
+
   <dialog class="ex-dialog" id="ex-detail-dialog" aria-labelledby="ex-detail-title">
     <div class="ex-dialog-card">
       <div class="ex-dialog-heading">
         <div><span class="ex-eyebrow" id="ex-detail-category"></span><h2 id="ex-detail-title"></h2></div>
         <button class="ex-close" type="button" data-close-dialog aria-label="Đóng">×</button>
       </div>
+      <img class="ex-detail-image" id="ex-detail-image" alt="" hidden>
       <p class="ex-detail-status" id="ex-detail-status"></p>
       <dl class="ex-detail-list">
         <div><dt>Tình trạng</dt><dd id="ex-detail-condition"></dd></div>
@@ -198,7 +226,11 @@
       <div class="ex-contact-actions" id="ex-contact-actions"></div>
       <p class="ex-error" id="ex-detail-error" role="alert" hidden></p>
       <div class="ex-dialog-actions ex-detail-actions">
-        <button class="ex-button ex-button-outline" id="ex-toggle-status" type="button"></button>
+        <div class="ex-owner-actions" id="ex-owner-actions" hidden>
+          <button class="ex-button ex-button-outline" id="ex-edit-listing" type="button">Sửa tin</button>
+          <button class="ex-button ex-button-danger" id="ex-delete-listing" type="button">Xóa tin</button>
+          <button class="ex-button ex-button-outline" id="ex-toggle-status" type="button"></button>
+        </div>
         <button class="ex-button ex-button-primary" type="button" data-close-dialog>Đóng</button>
       </div>
     </div>

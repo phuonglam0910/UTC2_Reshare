@@ -5,6 +5,10 @@
   const moderationKey = 'utc2-admin-post-statuses-v1';
   const postCodeCounterKey = 'utc2-reshare-post-code-counter-v1';
   const lostFoundStorageKey = 'utc2-reshare-lost-found-v1';
+  const sessionKey = 'utc2_currentUser';
+  const usersKey = 'utc2_users';
+  const maxImageBytes = 5 * 1024 * 1024;
+  const maxImageDataUrlLength = 800000;
   const list = document.getElementById('ex-list');
   const emptyState = document.getElementById('ex-empty');
   const emptyTitle = document.getElementById('ex-empty-title');
@@ -15,13 +19,23 @@
   const resultCount = document.getElementById('ex-result-count');
   const storageError = document.getElementById('ex-storage-error');
   const formDialog = document.getElementById('ex-form-dialog');
+  const loginDialog = document.getElementById('ex-login-dialog');
   const detailDialog = document.getElementById('ex-detail-dialog');
   const listingForm = document.getElementById('ex-listing-form');
   const formError = document.getElementById('ex-form-error');
+  const imageInput = document.getElementById('ex-image-input');
+  const imagePreview = document.getElementById('ex-image-preview');
+  const imagePreviewWrap = document.getElementById('ex-image-preview-wrap');
+  const viewMineButton = document.getElementById('ex-view-mine');
   let listings = [];
   let approvedIds = new Set();
+  let hiddenIds = new Set();
+  let session = null;
   let isSubmitting = false;
   let selectedListingId = null;
+  let editingId = null;
+  let formImage = null;
+  let showingMine = false;
   let storageReady = true;
 
   const categoryNames = {
@@ -48,7 +62,47 @@
   }
 
   function statusLabel(listing) {
+    if (listing.status === 'pending') return 'Chờ duyệt';
+    if (listing.status === 'hidden') return 'Đang ẩn';
     return listing.status === 'completed' ? 'Đã trao đổi' : 'Đang trao đổi';
+  }
+
+  function readSession() {
+    try {
+      const raw = window.localStorage.getItem(sessionKey);
+      if (!raw) return null;
+      const user = JSON.parse(raw);
+      if (!user || typeof user !== 'object' || typeof user.id !== 'string'
+        || typeof user.email !== 'string' || typeof user.fullName !== 'string') return null;
+      const users = JSON.parse(window.localStorage.getItem(usersKey) || '[]');
+      if (Array.isArray(users)) {
+        const account = users.find(function (item) { return item && item.id === user.id; });
+        if (account && account.status === 'locked') return null;
+      }
+      return {
+        id: user.id,
+        email: user.email.toLowerCase(),
+        fullName: user.fullName,
+        role: user.role === 'admin' ? 'admin' : 'user'
+      };
+    } catch (error) {
+      return null;
+    }
+  }
+
+  function canPost() {
+    return Boolean(session) && session.role !== 'admin';
+  }
+
+  function isOwner(listing) {
+    return Boolean(session) && listing.ownerId === session.id;
+  }
+
+  function setImagePreview(dataUrl) {
+    formImage = dataUrl || null;
+    if (formImage) imagePreview.src = formImage;
+    else imagePreview.removeAttribute('src');
+    imagePreviewWrap.hidden = !formImage;
   }
 
   function addText(parent, tagName, className, value) {
@@ -57,6 +111,54 @@
     element.textContent = value;
     parent.appendChild(element);
     return element;
+  }
+
+  function safeImage(value) {
+    return typeof value === 'string'
+      && value.length <= maxImageDataUrlLength
+      && /^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(value);
+  }
+
+  function loadImage(file) {
+    return new Promise(function (resolve, reject) {
+      const url = URL.createObjectURL(file);
+      const image = new Image();
+      image.onload = function () {
+        URL.revokeObjectURL(url);
+        resolve(image);
+      };
+      image.onerror = function () {
+        URL.revokeObjectURL(url);
+        reject(new Error('Không thể đọc ảnh đã chọn.'));
+      };
+      image.src = url;
+    });
+  }
+
+  async function processImage(file) {
+    if (file.size > maxImageBytes) throw new Error('Ảnh không được vượt quá 5 MB.');
+    const bytes = new Uint8Array(await file.slice(0, 12).arrayBuffer());
+    const isJpeg = bytes[0] === 0xff && bytes[1] === 0xd8 && bytes[2] === 0xff;
+    const isPng = bytes[0] === 0x89 && bytes[1] === 0x50 && bytes[2] === 0x4e && bytes[3] === 0x47;
+    const isWebp = bytes[0] === 0x52 && bytes[1] === 0x49 && bytes[2] === 0x46 && bytes[3] === 0x46
+      && bytes[8] === 0x57 && bytes[9] === 0x45 && bytes[10] === 0x42 && bytes[11] === 0x50;
+    if (!isJpeg && !isPng && !isWebp) throw new Error('Chỉ chấp nhận ảnh JPG, PNG hoặc WebP hợp lệ.');
+
+    const image = await loadImage(file);
+    const scale = Math.min(1, 720 / Math.max(image.naturalWidth, image.naturalHeight));
+    const canvas = document.createElement('canvas');
+    canvas.width = Math.max(1, Math.round(image.naturalWidth * scale));
+    canvas.height = Math.max(1, Math.round(image.naturalHeight * scale));
+    const context = canvas.getContext('2d');
+    if (!context) throw new Error('Trình duyệt không thể xử lý ảnh này.');
+    context.fillStyle = '#fff';
+    context.fillRect(0, 0, canvas.width, canvas.height);
+    context.drawImage(image, 0, 0, canvas.width, canvas.height);
+    for (let quality = 0.82; quality >= 0.5; quality -= 0.08) {
+      const dataUrl = canvas.toDataURL('image/jpeg', quality);
+      if (safeImage(dataUrl)) return dataUrl;
+    }
+    throw new Error('Ảnh sau khi nén vẫn quá lớn. Hãy chọn ảnh khác.');
   }
 
   function createIcon() {
@@ -70,7 +172,15 @@
   function createCard(listing) {
     const card = document.createElement('article');
     card.className = 'ex-card';
-    card.appendChild(createIcon());
+    if (safeImage(listing.image)) {
+      const image = document.createElement('img');
+      image.className = 'ex-card-image';
+      image.src = listing.image;
+      image.alt = 'Ảnh: ' + listing.itemName;
+      card.appendChild(image);
+    } else {
+      card.appendChild(createIcon());
+    }
 
     const content = document.createElement('div');
     content.className = 'ex-card-content';
@@ -92,7 +202,10 @@
 
     const actions = document.createElement('div');
     actions.className = 'ex-card-actions';
-    const status = addText(actions, 'span', 'ex-status' + (listing.status === 'completed' ? ' is-completed' : ''), statusLabel(listing));
+    const statusClass = listing.status === 'completed' ? ' is-completed'
+      : listing.status === 'pending' ? ' is-pending'
+        : listing.status === 'hidden' ? ' is-hidden' : '';
+    const status = addText(actions, 'span', 'ex-status' + statusClass, statusLabel(listing));
     status.setAttribute('aria-label', 'Trạng thái: ' + statusLabel(listing));
     const details = addText(actions, 'button', '', 'Xem chi tiết');
     details.type = 'button';
@@ -105,11 +218,20 @@
     const term = normalize(searchInput.value.trim());
     const selectedCategory = categoryFilter.value;
     const selectedStatus = statusFilter.value;
-    const visible = listings.filter(function (listing) {
-      return approvedIds.has('exchange:' + listing.id);
-    }).map(function (listing) {
-      return Object.assign({}, listing, { status: listing.status === 'pending' ? 'open' : listing.status });
-    });
+    viewMineButton.hidden = !canPost();
+    if (!canPost()) showingMine = false;
+    viewMineButton.textContent = showingMine ? 'Xem tin công khai' : 'Tin của tôi';
+    const visible = showingMine
+      ? listings.filter(isOwner).map(function (listing) {
+        return Object.assign({}, listing, {
+          status: hiddenIds.has('exchange:' + listing.id) ? 'hidden' : listing.status
+        });
+      })
+      : listings.filter(function (listing) {
+        return approvedIds.has('exchange:' + listing.id);
+      }).map(function (listing) {
+        return Object.assign({}, listing, { status: listing.status === 'pending' ? 'open' : listing.status });
+      });
     const filtered = visible.filter(function (listing) {
       const searchable = normalize(listing.itemName + ' ' + listing.wantedItem);
       return (!term || searchable.includes(term))
@@ -121,10 +243,13 @@
     filtered.forEach(function (listing) { list.appendChild(createCard(listing)); });
     emptyState.hidden = filtered.length > 0;
     resultCount.textContent = 'Hiển thị ' + filtered.length + ' / ' + visible.length + ' tin';
-    if (visible.length === 0 && listings.length > 0) {
+    if (showingMine && visible.length === 0) {
+      emptyTitle.textContent = 'Chưa có tin của bạn';
+      emptyDescription.textContent = 'Những tin bạn đăng sẽ xuất hiện tại đây.';
+    } else if (!showingMine && visible.length === 0 && listings.length > 0) {
       emptyTitle.textContent = 'Tin đang chờ kiểm duyệt';
       emptyDescription.textContent = 'Tin sẽ xuất hiện tại đây sau khi được quản trị viên duyệt.';
-    } else if (visible.length === 0) {
+    } else if (!showingMine && visible.length === 0) {
       emptyTitle.textContent = 'Chưa có tin trao đổi';
       emptyDescription.textContent = 'Đăng tin đầu tiên để món đồ hữu ích có thêm hành trình mới.';
     } else {
@@ -152,9 +277,13 @@
       approvedIds = new Set(parsed.filter(function (item) {
         return item.status === 'approved';
       }).map(function (item) { return item.id; }));
+      hiddenIds = new Set(parsed.filter(function (item) {
+        return item.status === 'hidden';
+      }).map(function (item) { return item.id; }));
       return true;
     } catch (error) {
       approvedIds = new Set();
+      hiddenIds = new Set();
       storageReady = false;
       showStorageError('Không thể tải trạng thái kiểm duyệt. Tin chưa xác nhận sẽ không được hiển thị. ' + error.message);
       return false;
@@ -197,6 +326,38 @@
     }
   }
 
+  function removeModerationEntry(id) {
+    try {
+      const previousRaw = window.localStorage.getItem(moderationKey);
+      const current = previousRaw === null ? [] : JSON.parse(previousRaw);
+      if (!Array.isArray(current)) throw new Error('Dữ liệu kiểm duyệt không đúng định dạng.');
+      const key = 'exchange:' + id;
+      const next = current.filter(function (entry) { return !entry || entry.id !== key; });
+      if (next.length !== current.length) {
+        window.localStorage.setItem(moderationKey, JSON.stringify(next));
+        approvedIds.delete(key);
+        hiddenIds.delete(key);
+      }
+      return { raw: previousRaw, changed: next.length !== current.length };
+    } catch (error) {
+      showStorageError('Không thể cập nhật trạng thái kiểm duyệt của tin. ' + error.message);
+      return null;
+    }
+  }
+
+  function restoreModeration(snapshot) {
+    if (!snapshot || !snapshot.changed) return true;
+    try {
+      if (snapshot.raw === null) window.localStorage.removeItem(moderationKey);
+      else window.localStorage.setItem(moderationKey, snapshot.raw);
+      refreshApprovals();
+      return true;
+    } catch (error) {
+      showStorageError('Không thể khôi phục trạng thái kiểm duyệt sau lỗi lưu. ' + error.message);
+      return false;
+    }
+  }
+
   function addContactLink(parent, kind, value) {
     if (!value) return;
     const link = document.createElement('a');
@@ -220,18 +381,33 @@
     const status = document.getElementById('ex-detail-status');
     status.textContent = statusLabel(listing);
     status.classList.toggle('is-completed', listing.status === 'completed');
+    status.classList.toggle('is-pending', listing.status === 'pending');
+    status.classList.toggle('is-hidden', listing.status === 'hidden');
     document.getElementById('ex-detail-condition').textContent = listing.condition;
     document.getElementById('ex-detail-wanted').textContent = listing.wantedItem;
     document.getElementById('ex-detail-description').textContent = listing.description || 'Không có mô tả thêm.';
     document.getElementById('ex-detail-location').textContent = listing.location;
     document.getElementById('ex-detail-contact').textContent = listing.contactName;
+    const detailImage = document.getElementById('ex-detail-image');
+    if (safeImage(listing.image)) {
+      detailImage.src = listing.image;
+      detailImage.alt = 'Ảnh: ' + listing.itemName;
+      detailImage.hidden = false;
+    } else {
+      detailImage.removeAttribute('src');
+      detailImage.hidden = true;
+    }
     const contactActions = document.getElementById('ex-contact-actions');
     contactActions.replaceChildren();
     addContactLink(contactActions, 'phone', listing.phone);
     addContactLink(contactActions, 'email', listing.email);
+    const ownerActions = document.getElementById('ex-owner-actions');
+    ownerActions.hidden = !isOwner(listing);
     const toggleButton = document.getElementById('ex-toggle-status');
     toggleButton.textContent = listing.status === 'completed' ? 'Mở lại tin' : 'Đánh dấu đã trao đổi';
     toggleButton.disabled = !storageReady;
+    document.getElementById('ex-edit-listing').disabled = !storageReady;
+    document.getElementById('ex-delete-listing').disabled = !storageReady;
     detailDialog.showModal();
   }
 
@@ -281,38 +457,120 @@
     return Promise.resolve().then(allocate);
   }
 
-  function openForm() {
+  function openForm(listing) {
+    session = readSession();
+    if (!canPost()) {
+      if (!session) {
+        window.location.assign('login.html?next=item-exchange.html');
+        return;
+      }
+      document.getElementById('ex-login-title').textContent = 'Cần tài khoản sinh viên để đăng tin';
+      document.getElementById('ex-login-message').textContent = 'Tài khoản quản trị không thể đăng tin. Hãy đăng nhập bằng tài khoản sinh viên để tiếp tục.';
+      loginDialog.showModal();
+      return;
+    }
     if (!storageReady) {
       showStorageError('Chưa thể đăng tin vì bộ nhớ trình duyệt không khả dụng.');
       return;
     }
+    if (listing && !isOwner(listing)) {
+      showStorageError('Bạn chỉ có thể sửa tin do chính mình đăng.');
+      return;
+    }
+    editingId = listing ? listing.id : null;
     formError.hidden = true;
     listingForm.reset();
+    imageInput.value = '';
+    setImagePreview(listing && safeImage(listing.image) ? listing.image : null);
+    document.getElementById('ex-form-title').textContent = listing ? 'Sửa tin trao đổi đồ cũ' : 'Đăng tin trao đổi đồ cũ';
+    listingForm.querySelector('[type="submit"]').textContent = listing ? 'Lưu thay đổi' : 'Đăng tin';
+    if (listing) {
+      ['itemName', 'wantedItem', 'category', 'condition', 'description', 'location', 'contactName', 'phone', 'email']
+        .forEach(function (name) { listingForm.elements[name].value = listing[name] || ''; });
+    }
     formDialog.showModal();
   }
 
-  document.getElementById('ex-open-form').addEventListener('click', openForm);
-  document.getElementById('ex-empty-create').addEventListener('click', openForm);
+  document.getElementById('ex-open-form').addEventListener('click', function () { openForm(); });
+  document.getElementById('ex-empty-create').addEventListener('click', function () { openForm(); });
+  viewMineButton.addEventListener('click', function () {
+    session = readSession();
+    if (!canPost()) {
+      showingMine = false;
+      updateList();
+      return;
+    }
+    showingMine = !showingMine;
+    updateList();
+  });
+  document.getElementById('ex-edit-listing').addEventListener('click', function () {
+    const listing = listings.find(function (item) { return item.id === selectedListingId; });
+    if (!listing || !isOwner(listing)) return;
+    detailDialog.close();
+    openForm(listing);
+  });
+  document.getElementById('ex-delete-listing').addEventListener('click', function () {
+    const index = listings.findIndex(function (item) { return item.id === selectedListingId; });
+    if (index < 0 || !isOwner(listings[index])) return;
+    const listing = listings[index];
+    if (!window.confirm('Bạn có chắc muốn xóa tin "' + listing.itemName + '"? Hành động này không thể hoàn tác.')) return;
+    const moderationSnapshot = removeModerationEntry(listing.id);
+    if (!moderationSnapshot) return;
+    listings.splice(index, 1);
+    if (!saveListings()) {
+      listings.splice(index, 0, listing);
+      restoreModeration(moderationSnapshot);
+      return;
+    }
+    detailDialog.close();
+    updateList();
+  });
   document.querySelectorAll('[data-close-dialog]').forEach(function (button) {
     button.addEventListener('click', function () {
       [formDialog, detailDialog].forEach(function (dialog) {
         if (dialog.open) dialog.close();
       });
+      if (loginDialog.open) loginDialog.close();
     });
   });
   [formDialog, detailDialog].forEach(function (dialog) {
     dialog.addEventListener('click', function (event) {
       if (event.target === dialog) dialog.close();
     });
+    loginDialog.addEventListener('click', function (event) {
+      if (event.target === loginDialog) loginDialog.close();
+    });
   });
   searchInput.addEventListener('input', updateList);
   categoryFilter.addEventListener('change', updateList);
   statusFilter.addEventListener('change', updateList);
+  imageInput.addEventListener('change', async function () {
+    const file = imageInput.files && imageInput.files[0];
+    if (!file) return;
+    formError.hidden = true;
+    try {
+      setImagePreview(await processImage(file));
+    } catch (error) {
+      imageInput.value = '';
+      formError.textContent = error.message || 'Không thể xử lý ảnh đã chọn.';
+      formError.hidden = false;
+    }
+  });
+  document.getElementById('ex-image-remove').addEventListener('click', function () {
+    imageInput.value = '';
+    setImagePreview(null);
+  });
 
   listingForm.addEventListener('submit', async function (event) {
     event.preventDefault();
     if (isSubmitting) return;
     formError.hidden = true;
+    session = readSession();
+    if (!canPost()) {
+      formError.textContent = 'Vui lòng đăng nhập bằng tài khoản sinh viên để đăng tin.';
+      formError.hidden = false;
+      return;
+    }
     const formData = new FormData(listingForm);
     const phone = String(formData.get('phone') || '').trim();
     const email = String(formData.get('email') || '').trim();
@@ -327,40 +585,74 @@
       return;
     }
 
-    isSubmitting = true;
-    let postCode;
-    try {
-      postCode = await makePostCode();
-    } catch (error) {
-      isSubmitting = false;
-      formError.textContent = 'Không thể cấp mã tin 6 chữ số. ' + error.message;
+    const existingIndex = editingId
+      ? listings.findIndex(function (item) { return item.id === editingId; })
+      : -1;
+    if (editingId && (existingIndex < 0 || !isOwner(listings[existingIndex]))) {
+      formError.textContent = 'Bạn không có quyền sửa tin này.';
       formError.hidden = false;
       return;
     }
 
-    const listing = {
-      id: makeId(),
+    isSubmitting = true;
+    const previousListing = existingIndex >= 0 ? listings[existingIndex] : null;
+    let postCode = previousListing && previousListing.postCode;
+    if (!editingId) {
+      try {
+        postCode = await makePostCode();
+      } catch (error) {
+        isSubmitting = false;
+        formError.textContent = 'Không thể cấp mã tin 6 chữ số. ' + error.message;
+        formError.hidden = false;
+        return;
+      }
+    }
+
+    const listing = Object.assign({}, previousListing || {}, {
+      id: previousListing ? previousListing.id : makeId(),
       postCode: postCode,
       itemName: String(formData.get('itemName')).trim(),
       wantedItem: String(formData.get('wantedItem')).trim(),
       category: String(formData.get('category')),
       condition: String(formData.get('condition')),
       description: String(formData.get('description') || '').trim(),
+      image: formImage || '',
       location: String(formData.get('location')).trim(),
       contactName: String(formData.get('contactName')).trim(),
       phone: phone,
       email: email,
-      date: localDateValue(),
+      date: previousListing ? previousListing.date : localDateValue(),
+      updatedAt: previousListing ? localDateValue() : undefined,
+      ownerId: session.id,
       status: 'pending'
-    };
-    listings.unshift(listing);
+    });
+    let moderationSnapshot = null;
+    if (previousListing) {
+      moderationSnapshot = removeModerationEntry(previousListing.id);
+      if (!moderationSnapshot) {
+        isSubmitting = false;
+        formError.textContent = 'Không thể cập nhật trạng thái kiểm duyệt. Vui lòng thử lại.';
+        formError.hidden = false;
+        return;
+      }
+      listings[existingIndex] = listing;
+    } else {
+      listings.unshift(listing);
+    }
     if (!saveListings()) {
-      listings.shift();
+      if (previousListing) {
+        listings[existingIndex] = previousListing;
+        restoreModeration(moderationSnapshot);
+      } else {
+        listings.shift();
+      }
       isSubmitting = false;
       return;
     }
     isSubmitting = false;
     formDialog.close();
+    editingId = null;
+    showingMine = true;
     searchInput.value = '';
     categoryFilter.value = 'all';
     statusFilter.value = 'all';
@@ -369,7 +661,7 @@
 
   document.getElementById('ex-toggle-status').addEventListener('click', function () {
     const listing = listings.find(function (item) { return item.id === selectedListingId; });
-    if (!listing) return;
+    if (!listing || !isOwner(listing)) return;
     const previousStatus = listing.status;
     listing.status = previousStatus === 'completed' ? 'open' : 'completed';
     if (!saveListings()) {
@@ -387,10 +679,23 @@
     } else if (event.key === storageKey) {
       listings = readListings();
       updateList();
+    } else if (event.key === sessionKey || event.key === usersKey) {
+      session = readSession();
+      updateList();
     }
   });
 
+  window.addEventListener('utc2:auth-changed', function () {
+    session = readSession();
+    updateList();
+  });
+  formDialog.addEventListener('close', function () {
+    editingId = null;
+    imageInput.value = '';
+    setImagePreview(null);
+  });
   document.getElementById('ex-year').textContent = String(new Date().getFullYear());
+  session = readSession();
   refreshApprovals();
   listings = readListings();
   updateList();

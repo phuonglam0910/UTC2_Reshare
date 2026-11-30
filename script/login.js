@@ -15,6 +15,12 @@
     },
   };
 
+  function getPostLoginDestination(user) {
+    if (user.role === 'admin') return 'dashboard.html';
+    const requested = new URLSearchParams(window.location.search).get('next');
+    return requested === 'item-exchange.html' ? requested : 'index.html';
+  }
+
   /* Đồng bộ hồ sơ tài khoản mẫu với danh sách mà trang quản trị sử dụng. */
   function syncMockAccounts() {
     try {
@@ -345,7 +351,7 @@
         setTimeout(() => {
           triggerCircleReveal(
             userAccount.fullName,
-            userAccount.role === 'admin' ? 'dashboard.html' : 'index.html'
+            getPostLoginDestination(userAccount)
           );
         }, 550);
       })
@@ -456,7 +462,7 @@
         if (alertMessage) alertMessage.textContent = 'Tạo tài khoản thành công!';
 
         setTimeout(() => {
-          triggerCircleReveal(data.user.fullName, 'index.html');
+          triggerCircleReveal(data.user.fullName, getPostLoginDestination(data.user));
         }, 850);
       } catch (error) {
         submitButton.classList.remove('is-busy');

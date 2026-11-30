@@ -8,7 +8,7 @@ Website giúp sinh viên Trường Đại học Giao thông Vận tải – Phâ
 |---|---|---|
 | **Trang chủ** (`index.html`) | Mọi người | Giới thiệu website, tin trao đổi và tin thất lạc nổi bật, điều hướng đến các trang |
 | **Đăng nhập / Đăng ký** (`login.html`) | Mọi người | Đăng ký (sinh viên UTC2 hoặc khách / cựu sinh viên), đăng nhập, nhớ email. Quản trị viên được chuyển đến trang quản trị, người dùng khác về trang chủ |
-| **Trao đổi đồ cũ** (`item-exchange.html`) | Mọi người | Xem danh sách đồ cũ, tìm kiếm, lọc theo danh mục và trạng thái, xem chi tiết, đăng tin trao đổi |
+| **Trao đổi đồ cũ** (`item-exchange.html`) | Khách xem; sinh viên đăng | Xem danh sách và ảnh món đồ, tìm kiếm, lọc theo danh mục và trạng thái, xem chi tiết, đăng tin, sửa và xóa tin của mình |
 | **Tin thất lạc** (`lost-found.html`) | Khách xem; sinh viên đăng | Tin báo mất / nhặt được kèm ảnh, tìm kiếm, lọc theo loại, danh mục, trạng thái, xem chi tiết và liên hệ. Sinh viên đăng tin, sửa, xóa, đánh dấu "đã trao trả" và xem lại ở mục **Tin của tôi**. Khách không xem được thông tin liên hệ |
 | **Tổng quan** (`dashboard.html`) | Quản trị viên | Thống kê số tài khoản, số tin theo loại và trạng thái, danh sách tin chờ duyệt |
 
