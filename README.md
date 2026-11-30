@@ -11,8 +11,6 @@ Website giúp sinh viên Trường Đại học Giao thông Vận tải – Phâ
 | **Trao đổi đồ cũ** (`item-exchange.html`) | Mọi người | Xem danh sách đồ cũ, tìm kiếm, lọc theo danh mục và trạng thái, xem chi tiết, đăng tin trao đổi |
 | **Tin thất lạc** (`lost-found.html`) | Khách xem; sinh viên đăng | Tin báo mất / nhặt được kèm ảnh, tìm kiếm, lọc theo loại, danh mục, trạng thái, xem chi tiết và liên hệ. Sinh viên đăng tin, sửa, xóa, đánh dấu "đã trao trả" và xem lại ở mục **Tin của tôi**. Khách không xem được thông tin liên hệ |
 | **Tổng quan** (`dashboard.html`) | Quản trị viên | Thống kê số tài khoản, số tin theo loại và trạng thái, danh sách tin chờ duyệt |
-| **Tài khoản** (`users.html`) | Quản trị viên | Danh sách tài khoản, tìm kiếm, lọc theo vai trò / trạng thái, khóa và mở khóa |
-| **Tin đăng** (`posts.html`) | Quản trị viên | Xem chi tiết, duyệt, ẩn, xóa tin trao đổi và tin thất lạc |
 
 Tin mới đăng chỉ hiển thị công khai sau khi quản trị viên duyệt.
 
@@ -21,12 +19,23 @@ Tin mới đăng chỉ hiển thị công khai sau khi quản trị viên duyệ
 Cần cài [Node.js](https://nodejs.org) **22.13 trở lên**. Mở Terminal trong thư mục dự án và chạy:
 
 ```bash
-npm start
+npm install
+npm run dev
 ```
 
-Sau đó mở trình duyệt tại **http://127.0.0.1:3000**.
+Mở giao diện Vite tại **http://127.0.0.1:5173**. Lệnh này đồng thời chạy API Node.js tại cổng `3000` và proxy các yêu cầu `/api` qua server đó.
 
-> Phải chạy bằng `npm start`. Nếu bấm đúp mở thẳng file `.html` thì đăng ký và đăng nhập sẽ không hoạt động.
+> Đây là địa chỉ local, chỉ truy cập được trên máy đang chạy dự án; chưa phải link công khai để gửi cho người khác. Không mở trực tiếp file `.html`, vì đăng ký và đăng nhập cần API Node.js.
+
+Để tạo bản build Vite chạy thử:
+
+```bash
+npm run build
+npm run preview
+```
+
+Mặc định bản preview chạy tại **http://127.0.0.1:4173**.
+Để các chức năng gọi API hoạt động khi preview, mở terminal thứ hai và chạy `npm start`.
 
 ## Tài khoản dùng thử
 

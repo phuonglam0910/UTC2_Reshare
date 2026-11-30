@@ -3,6 +3,13 @@
   "version": "1.0.0",
   "private": true,
   "scripts": {
-    "start": "node script/server.js"
+    "start": "node script/server.js",
+    "dev": "concurrently -k -n api,vite \"node script/server.js\" \"vite --host 127.0.0.1\"",
+    "build": "vite build",
+    "preview": "vite preview --host 127.0.0.1"
+  },
+  "devDependencies": {
+    "concurrently": "^10.0.7",
+    "vite": "^8.4.0"
   }
 }
