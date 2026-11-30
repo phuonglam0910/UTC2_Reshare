@@ -186,7 +186,7 @@
               
               <!-- Trường Email cá nhân -->
               <div class="form-field" id="fieldEmail">
-                <label class="field-label" for="txtEmail">Email đã đăng ký</label>
+                <label class="field-label" for="txtEmail">Email</label>
                 <div class="input-wrapper">
                   <svg class="field-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                     <rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/>
@@ -196,7 +196,7 @@
                     id="txtEmail"
                     type="email"
                     autocomplete="email"
-                    placeholder="you@example.com"
+                    placeholder="you@gmail.com"
                     required
                     aria-describedby="emailErrorDesc"
                   />
@@ -330,41 +330,27 @@
                   <svg class="field-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                     <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>
                   </svg>
-                  <input class="field-control" id="registerFullName" name="fullName" type="text" autocomplete="name" placeholder="Ví dụ: Nguyễn Văn An" required>
+                  <input class="field-control" id="registerFullName" name="fullName" type="text" autocomplete="name" placeholder="Nguyễn Văn An" required>
                 </div>
                 <p class="field-error-text" id="registerFullNameError"></p>
               </div>
 
               <!-- Email -->
               <div class="form-field" id="fieldRegisterEmail">
-                <label class="field-label" for="registerEmail">Email liên hệ / sinh viên</label>
+                <label class="field-label" for="registerEmail">Email</label>
                 <div class="input-wrapper">
                   <svg class="field-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                     <rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/>
                   </svg>
-                  <input class="field-control" id="registerEmail" name="email" type="email" autocomplete="email" placeholder="you@st.utc2.edu.vn hoặc @gmail.com" required>
+                  <input class="field-control" id="registerEmail" name="email" type="email" autocomplete="email" placeholder="you@gmail.com" required>
                 </div>
                 <p class="field-error-text" id="registerEmailError"></p>
               </div>
 
-              <!-- Đối tượng & MSSV -->
+              <!-- MSSV -->
               <div class="form-row-2col">
-                <div class="form-field" id="fieldRegisterRole">
-                  <label class="field-label" for="registerRole">Đối tượng</label>
-                  <div class="input-wrapper input-wrapper--select">
-                    <svg class="field-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                      <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/>
-                      <path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>
-                    </svg>
-                    <select class="field-control field-select" id="registerRole" name="role">
-                      <option value="student">Sinh viên UTC2</option>
-                      <option value="guest">Khách / Cựu SV</option>
-                    </select>
-                  </div>
-                </div>
-
                 <div class="form-field" id="fieldRegisterStudentId">
-                  <label class="field-label" for="registerStudentId">Mã SV (MSSV)</label>
+                  <label class="field-label" for="registerStudentId">MSSV</label>
                   <div class="input-wrapper">
                     <svg class="field-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                       <rect width="18" height="18" x="3" y="3" rx="2"/><path d="M7 7h10"/><path d="M7 12h10"/><path d="M7 17h10"/>
@@ -400,7 +386,6 @@
                     <span class="strength-bar" id="strBar3"></span>
                     <span class="strength-bar" id="strBar4"></span>
                   </div>
-                  <span class="strength-text" id="passwordStrengthText">Nhập ít nhất 8 ký tự</span>
                 </div>
                 <p class="field-error-text" id="registerPasswordError"></p>
               </div>
@@ -428,7 +413,7 @@
               <!-- Cam kết điều khoản -->
               <div class="form-aux-row">
                 <label class="custom-checkbox">
-                  <input type="checkbox" id="chkAgreeTerms" checked />
+                  <input type="checkbox" id="chkAgreeTerms" />
                   <span class="checkbox-box"></span>
                   <span class="checkbox-text">Tôi cam kết thông tin trung thực & tuân thủ văn hóa UTC2</span>
                 </label>

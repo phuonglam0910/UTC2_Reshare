@@ -225,7 +225,7 @@
   }
 
   function showBanner(bannerEl, message, isShake = false) {
-    bannerEl.classList.add('is-shown');
+    bannerEl.classList.add('is-shown', 'is-visible');
     const textSpan = bannerEl.querySelector('span');
     if (textSpan && message) textSpan.textContent = message;
 
@@ -237,7 +237,7 @@
   }
 
   function hideBanner(bannerEl) {
-    bannerEl.classList.remove('is-shown', 'shake-anim');
+    bannerEl.classList.remove('is-shown', 'is-visible', 'shake-anim');
   }
 
   txtEmail.addEventListener('input', function () {
@@ -274,13 +274,25 @@
   });
 
   // Ẩn / Hiện mật khẩu
-  btnTogglePw.addEventListener('click', function () {
-    const isCurrentlyPassword = txtPassword.type === 'password';
-    txtPassword.type = isCurrentlyPassword ? 'text' : 'password';
-    this.classList.toggle('is-showing', isCurrentlyPassword);
-    this.setAttribute('aria-label', isCurrentlyPassword ? 'Ẩn mật khẩu' : 'Hiện mật khẩu');
-    txtPassword.focus();
-  });
+  function bindPasswordToggle(input, button) {
+    button.addEventListener('click', function () {
+      const isCurrentlyPassword = input.type === 'password';
+      input.type = isCurrentlyPassword ? 'text' : 'password';
+      this.classList.toggle('is-showing', isCurrentlyPassword);
+      this.setAttribute('aria-label', isCurrentlyPassword ? 'Ẩn mật khẩu' : 'Hiện mật khẩu');
+      input.focus();
+    });
+  }
+
+  bindPasswordToggle(txtPassword, btnTogglePw);
+  bindPasswordToggle(
+    document.getElementById('registerPassword'),
+    document.getElementById('btnToggleRegisterPw')
+  );
+  bindPasswordToggle(
+    document.getElementById('registerPasswordConfirm'),
+    document.getElementById('btnToggleRegisterPwConfirm')
+  );
 
   /* --- 6. XỬ LÝ SUBMIT ĐĂNG NHẬP VÀ HIỆU ỨNG ĐIỂM NHẤN --- */
   formLogin.addEventListener('submit', function (e) {
@@ -384,7 +396,8 @@
 
       const fullName = document.getElementById('registerFullName').value.trim();
       const email = document.getElementById('registerEmail').value.trim().toLowerCase();
-      const role = document.getElementById('registerRole').value;
+      const roleField = document.getElementById('registerRole');
+      const role = roleField ? roleField.value : 'student';
       const studentId = document.getElementById('registerStudentId').value.trim();
       const password = document.getElementById('registerPassword').value;
       const passwordConfirm = document.getElementById('registerPasswordConfirm').value;

@@ -848,6 +848,11 @@ html, body {
   transition: color var(--transition-fast);
 }
 
+.form-footer-hint {
+  margin-top: 1.5rem;
+  text-align: center;
+}
+
 .text-link:hover {
   color: #0F4C8A;
   text-decoration: underline;
