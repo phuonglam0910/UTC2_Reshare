@@ -4,17 +4,13 @@
   const tabs = Array.from(document.querySelectorAll('[data-listing-type]'));
   const filters = Array.from(document.querySelectorAll('[data-category]'));
   const cards = Array.from(document.querySelectorAll('.listing-card'));
-  const searchForm = document.getElementById('search-form');
-  const searchInput = document.getElementById('site-search');
   const emptyState = document.getElementById('empty-state');
-  const searchStatus = document.getElementById('search-status');
   const listingGrid = document.getElementById('listing-grid');
   const lostButton = document.querySelector('[data-open-lost]');
   const currentYear = document.getElementById('current-year');
 
   let activeType = 'items';
   let activeCategory = 'all';
-  let searchTerm = '';
 
   function updateListings() {
     let visibleCount = 0;
@@ -22,9 +18,7 @@
     cards.forEach(function (card) {
       const matchesType = card.dataset.type === activeType;
       const matchesCategory = activeCategory === 'all' || card.dataset.category === activeCategory;
-      const searchableText = (card.dataset.search + ' ' + card.textContent).toLocaleLowerCase('vi');
-      const matchesSearch = !searchTerm || searchableText.includes(searchTerm);
-      const isVisible = matchesType && matchesCategory && matchesSearch;
+      const isVisible = matchesType && matchesCategory;
 
       card.classList.toggle('is-hidden', !isVisible);
       if (isVisible) visibleCount += 1;
@@ -32,9 +26,6 @@
 
     emptyState.hidden = visibleCount > 0;
     listingGrid.setAttribute('aria-labelledby', activeType === 'lost' ? 'tab-lost' : 'tab-items');
-    searchStatus.textContent = visibleCount
-      ? 'Tìm thấy ' + visibleCount + ' tin.'
-      : 'Không tìm thấy tin phù hợp.';
   }
 
   tabs.forEach(function (tab) {
@@ -65,17 +56,6 @@
       });
       updateListings();
     });
-  });
-
-  searchInput.addEventListener('input', function () {
-    searchTerm = searchInput.value.trim().toLocaleLowerCase('vi');
-    updateListings();
-  });
-
-  searchForm.addEventListener('submit', function (event) {
-    event.preventDefault();
-    document.getElementById('do-dung').scrollIntoView({ behavior: 'smooth' });
-    updateListings();
   });
 
   lostButton.addEventListener('click', function () {

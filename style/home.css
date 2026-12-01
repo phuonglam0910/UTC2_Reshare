@@ -105,25 +105,6 @@ svg { display: block; fill: none; stroke: currentColor; stroke-width: 1.8; strok
 .hero h1 { margin: 18px 0 14px; color: #123b5b; font-size: clamp(2.6rem, 5vw, 4.25rem); font-weight: 800; letter-spacing: -0.065em; line-height: 1.13; }
 .hero h1 span { color: var(--home-primary); }
 .hero-description { max-width: 515px; margin: 0; color: #607c92; font-size: 0.96rem; line-height: 1.8; }
-.hero-search {
-  display: flex;
-  max-width: 505px;
-  height: 58px;
-  align-items: center;
-  gap: 12px;
-  margin-top: 27px;
-  padding: 6px 7px 6px 16px;
-  background: #fff;
-  border: 1px solid #dbe8f2;
-  border-radius: 11px;
-  box-shadow: 0 8px 25px rgba(25, 82, 124, 0.08);
-}
-.hero-search > svg { width: 20px; height: 20px; flex-shrink: 0; color: #85a0b4; }
-.hero-search input { width: 100%; min-width: 0; padding: 0; color: var(--home-text); background: transparent; border: 0; outline: 0; font-size: 0.79rem; }
-.hero-search input::placeholder { color: #94a8b8; }
-.hero-search input:focus-visible { outline: 0; }
-.hero-search:focus-within { border-color: #79b7df; box-shadow: 0 0 0 3px rgba(79, 176, 234, 0.15); }
-.hero-search .button { min-height: 44px; padding-inline: 18px; flex-shrink: 0; }
 .hero-note { display: flex; align-items: center; gap: 9px; margin-top: 19px; color: #71899b; font-size: 0.72rem; font-weight: 500; }
 .hero-note-icon { display: grid; width: 23px; height: 23px; place-items: center; color: var(--home-green); background: #e4f4ed; border-radius: 50%; }
 .hero-note-icon svg { width: 13px; height: 13px; }
@@ -371,9 +352,6 @@ svg { display: block; fill: none; stroke: currentColor; stroke-width: 1.8; strok
 @media (max-width: 420px) {
   .container { width: calc(100% - 30px); }
   .brand-copy small { font-size: 0.59rem; }
-  .hero-search { height: 53px; gap: 8px; padding-left: 12px; }
-  .hero-search input { font-size: 0.69rem; }
-  .hero-search .button { min-height: 40px; padding-inline: 12px; font-size: 0.71rem; }
   .listing-grid { grid-template-columns: 1fr; }
   .listing-art { min-height: 165px; }
   .listing-card h3 { min-height: 0; }
