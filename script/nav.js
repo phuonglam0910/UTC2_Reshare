@@ -18,6 +18,7 @@
   const accountTrigger = document.getElementById('nav-account-trigger');
   const accountName = document.getElementById('nav-account-name');
   const accountMenu = document.getElementById('nav-account-menu');
+  const adminLink = document.getElementById('nav-admin-link');
   const logoutBtn = document.getElementById('nav-logout');
   const deleteAccountBtn = document.getElementById('nav-delete-account');
 
@@ -71,6 +72,7 @@
         ? (user.fullName || user.email || 'Tài khoản')
         : '';
     }
+    if (adminLink) adminLink.hidden = !isLoggedIn || user.role !== 'admin';
     if (!isLoggedIn) setMenuOpen(false);
   }
 

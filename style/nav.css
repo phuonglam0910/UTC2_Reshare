@@ -237,6 +237,10 @@
   transition: background 0.15s ease, color 0.15s ease;
 }
 
+.site-header a.nav-account-item {
+  text-decoration: none;
+}
+
 .site-header .nav-account-item:hover {
   color: #1b6fb5;
   background: #f5faff;

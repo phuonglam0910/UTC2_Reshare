@@ -520,6 +520,7 @@
     $('ad-app').hidden = !session;
     if (!session) return;
     $('ad-admin-name').textContent = session.fullName || 'Quản trị viên';
+    $('ad-year').textContent = String(new Date().getFullYear());
 
     const app = $('ad-app');
     const resizer = $('ad-sidebar-resizer');
