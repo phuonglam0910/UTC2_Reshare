@@ -27,7 +27,7 @@ npm install
 npm run dev
 ```
 
-Mở giao diện Vite tại **http://127.0.0.1:5173**. Lệnh này đồng thời chạy API Node.js (`script/server.js` dùng SQLite tại `data/reshare.db`) tại cổng `3000` và proxy các yêu cầu `/api` qua server đó.
+Mở giao diện Vite tại **(https://utc2reshare-gdvh.vercel.app/)**. Lệnh này đồng thời chạy API Node.js (`script/server.js` dùng SQLite tại `data/reshare.db`) tại cổng `3000` và proxy các yêu cầu `/api` qua server đó.
 
 > Đây là địa chỉ local, chỉ truy cập được trên máy đang chạy dự án; chưa phải link công khai để gửi cho người khác. Không mở trực tiếp file `.html`, vì đăng ký và đăng nhập cần API.
 
@@ -38,7 +38,7 @@ npm run build
 npm run preview
 ```
 
-Mặc định bản preview chạy tại **http://127.0.0.1:4173**.
+Mặc định bản preview chạy tại **(https://utc2reshare-gdvh.vercel.app/)**.
 Để các chức năng gọi API hoạt động khi preview, mở terminal thứ hai và chạy `npm start`.
 
 ### 2. Deploy lên Vercel (Production)
