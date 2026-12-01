@@ -14,18 +14,22 @@ Website giúp sinh viên Trường Đại học Giao thông Vận tải – Phâ
 
 Tin mới đăng chỉ hiển thị công khai sau khi quản trị viên duyệt.
 
-## Cách chạy
+## Cách chạy / Deploy
 
-Cần cài [Node.js](https://nodejs.org) **22.13 trở lên**. Mở Terminal trong thư mục dự án và chạy:
+### 1. Chạy local (phát triển) / Deploy
+
+### 1. Chạy local (phát triển)
+
+Cần cài [Node.js](https://nodejs.org) **22.0 trở lên**. Mở Terminal trong thư mục dự án và chạy:
 
 ```bash
 npm install
 npm run dev
 ```
 
-Mở giao diện Vite tại **http://127.0.0.1:5173**. Lệnh này đồng thời chạy API Node.js tại cổng `3000` và proxy các yêu cầu `/api` qua server đó.
+Mở giao diện Vite tại **http://127.0.0.1:5173**. Lệnh này đồng thời chạy API Node.js (`script/server.js` dùng SQLite tại `data/reshare.db`) tại cổng `3000` và proxy các yêu cầu `/api` qua server đó.
 
-> Đây là địa chỉ local, chỉ truy cập được trên máy đang chạy dự án; chưa phải link công khai để gửi cho người khác. Không mở trực tiếp file `.html`, vì đăng ký và đăng nhập cần API Node.js.
+> Đây là địa chỉ local, chỉ truy cập được trên máy đang chạy dự án; chưa phải link công khai để gửi cho người khác. Không mở trực tiếp file `.html`, vì đăng ký và đăng nhập cần API.
 
 Để tạo bản build Vite chạy thử:
 
@@ -36,6 +40,38 @@ npm run preview
 
 Mặc định bản preview chạy tại **http://127.0.0.1:4173**.
 Để các chức năng gọi API hoạt động khi preview, mở terminal thứ hai và chạy `npm start`.
+
+### 2. Deploy lên Vercel (Production)
+
+Dự án dùng Vite MPA (`dist/`) cho frontend, Vercel Serverless Functions (`api/`) cho backend và **Turso (libSQL)** cho cơ sở dữ liệu tài khoản.
+
+1. Tạo database trên [Turso](https://turso.tech), lấy `TURSO_DATABASE_URL` và `TURSO_AUTH_TOKEN` (xem mẫu trong `.env.example`).
+2. Push mã nguồn lên GitHub (không commit `.env*` và `data/*.db`).
+3. Vào [Vercel](https://vercel.com) → **Add New… → Project** → Import repository từ GitHub.
+4. Giữ **Framework Preset** là **Vite** (hoặc để Vercel đọc từ `vercel.json`: Build Command `npm run build`, Output Directory `dist`).
+5. Trong mục **Environment Variables**, thêm 2 biến:
+   - `TURSO_DATABASE_URL`
+   - `TURSO_AUTH_TOKEN`
+6. Nhấn **Deploy**. Bảng `users` và 3 tài khoản mẫu sẽ được khởi tạo tự động (idempotent) ở lần gọi API đầu tiên.
+
+> Nếu thêm hoặc sửa biến sau khi đã deploy, hãy tạo deployment mới. Biến cần được bật cho đúng môi trường đang dùng (Production hoặc Preview).
+
+### 2. Deploy lên Vercel (Production)
+
+Bản deploy trên Vercel dùng **Vite** cho frontend (MPA 5 trang) và **Vercel Serverless Functions** (`api/`) kết hợp cơ sở dữ liệu **Turso (libSQL)** cho phần tài khoản:
+
+1. **Tạo database trên Turso:**
+   - Đăng ký/đăng nhập tại [turso.tech](https://turso.tech) và tạo một database mới (ví dụ `utc2-reshare`).
+   - Lấy **Database URL** (`libsql://...`) và tạo **Auth Token** trong dashboard của Turso (hoặc qua Turso CLI: `turso db show <tên-db> --url` và `turso db tokens create <tên-db>`).
+2. **Push mã nguồn lên GitHub:**
+   - Đảm bảo không commit `.env*` và `data/*.db` (đã được cấu hình trong `.gitignore`).
+3. **Import vào Vercel:**
+   - Vào [vercel.com](https://vercel.com) → **Add New Project** → chọn repository GitHub.
+   - **Framework Preset**: chọn **Vite** (`vercel.json` đã cấu hình sẵn `buildCommand: "npm run build"`, `outputDirectory: "dist"`, `cleanUrls: true`).
+   - Tại mục **Environment Variables**, thêm 2 biến:
+     - `TURSO_DATABASE_URL`: URL database Turso (`libsql://...`)
+     - `TURSO_AUTH_TOKEN`: Auth token của database Turso
+   - Nhấn **Deploy**. Khi API được gọi lần đầu, bảng `users` và 3 tài khoản mẫu sẽ tự động được khởi tạo (idempotent).
 
 ## Tài khoản dùng thử
 
