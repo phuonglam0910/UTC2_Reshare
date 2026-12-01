@@ -119,6 +119,7 @@ a { color: inherit; }
 .ex-contact-actions a:hover { background: #1b6c55; }
 .ex-detail-actions { justify-content: space-between; }
 .ex-owner-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.ex-owner-actions[hidden] { display: none; }
 
 @media (max-width: 800px) {
   .ex-container { width: min(100% - 32px, 560px); }
