@@ -460,12 +460,15 @@
   function openForm(listing) {
     session = readSession();
     if (!canPost()) {
+      const loginTitle = document.getElementById('ex-login-title');
+      const loginMessage = document.getElementById('ex-login-message');
       if (!session) {
-        window.location.assign('login.html?next=item-exchange.html');
-        return;
+        loginTitle.textContent = 'Cần đăng nhập';
+        loginMessage.textContent = 'Bạn cần đăng nhập tài khoản sinh viên để đăng tin.';
+      } else {
+        loginTitle.textContent = 'Cần tài khoản sinh viên để đăng tin';
+        loginMessage.textContent = 'Tài khoản quản trị không thể đăng tin. Hãy đăng nhập bằng tài khoản sinh viên để tiếp tục.';
       }
-      document.getElementById('ex-login-title').textContent = 'Cần tài khoản sinh viên để đăng tin';
-      document.getElementById('ex-login-message').textContent = 'Tài khoản quản trị không thể đăng tin. Hãy đăng nhập bằng tài khoản sinh viên để tiếp tục.';
       loginDialog.showModal();
       return;
     }
